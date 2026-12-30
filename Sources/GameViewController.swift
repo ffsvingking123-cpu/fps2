@@ -869,7 +869,6 @@ final class GameViewController: UIViewController {
         cameraNode.camera?.zNear = 0.05
         cameraNode.camera?.zFar = 220
         cameraNode.camera?.fieldOfView = 66
-        cameraNode.eulerOrder = .yxz
         scene.rootNode.addChildNode(cameraNode)
         sceneView.pointOfView = cameraNode
 
