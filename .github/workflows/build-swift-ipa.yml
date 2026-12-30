@@ -1,0 +1,45 @@
+name: Build Swift iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen and generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Archive Unsigned App
+        run: |
+          xcodebuild archive \
+            -project Game3D.xcodeproj \
+            -scheme Game3D \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/Game3D.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ENTITLEMENTS="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            COMPILER_INDEX_STORE_ENABLE=NO
+
+      - name: Package Unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Game3D.xcarchive/Products/Applications/*.app Payload/
+          zip -r Game3D-unsigned.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Game3D-unsigned-ipa
+          path: Game3D-unsigned.ipa
